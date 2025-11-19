@@ -1,0 +1,17 @@
+# Node
+node_modules/
+dist/
+
+# Env
+.env
+
+# Uploaded PDFs
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# macOS junk
+.DS_Store

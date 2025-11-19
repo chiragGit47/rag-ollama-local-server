@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Simple RAG App</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 40px;
+    max-width: 700px;
+    margin: auto;
+    background: #f3f3f3;
+  }
+  h1 {
+    text-align: center;
+  }
+  .box {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  button {
+    padding: 10px 18px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  button:hover {
+    background: #0064d3;
+  }
+  input[type="file"] {
+    font-size: 16px;
+  }
+  #answerBox {
+    background: #e9ffe8;
+    border-left: 5px solid #37a445;
+    padding: 15px;
+    margin-top: 20px;
+    display: none;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>📄 Local RAG App (PDF + Ollama)</h1>
+
+<div class="box">
+  <h2>1. Upload PDFs</h2>
+  <input type="file" id="pdfs" multiple accept="application/pdf" />
+  <br />
+  <button onclick="uploadPDFs()">Upload</button>
+  <p id="uploadStatus"></p>
+</div>
+
+<div class="box">
+  <h2>2. Ask a Question</h2>
+  <input
+    type="text"
+    id="question"
+    placeholder="Type your question..."
+    style="width: 100%; padding: 8px; font-size: 16px;"
+  />
+  <button onclick="askQuestion()">Ask</button>
+
+  <div id="answerBox"></div>
+</div>
+
+<script>
+async function uploadPDFs() {
+  const files = document.getElementById("pdfs").files;
+  if (files.length === 0) {
+    alert("Select at least one PDF.");
+    return;
+  }
+
+  const form = new FormData();
+  for (const file of files) {
+    form.append("files", file);
+  }
+
+  document.getElementById("uploadStatus").innerText = "Uploading...";
+
+  try {
+    const res = await fetch("http://localhost:3000/rag/upload-pdfs", {
+      method: "POST",
+      body: form,
+    });
+
+    const data = await res.json();
+    document.getElementById("uploadStatus").innerText =
+      "Uploaded: " + JSON.stringify(data);
+  } catch (err) {
+    document.getElementById("uploadStatus").innerText =
+      "❌ Error uploading files";
+    console.error(err);
+  }
+}
+
+async function askQuestion() {
+  const q = document.getElementById("question").value;
+  if (!q) return alert("Enter a question.");
+
+  document.getElementById("answerBox").style.display = "block";
+  document.getElementById("answerBox").innerText = "Thinking...";
+
+  try {
+    const res = await fetch(
+      "http://localhost:3000/rag/ask?q=" + encodeURIComponent(q)
+    );
+    const data = await res.json();
+    document.getElementById("answerBox").innerText = data.answer;
+  } catch (err) {
+    document.getElementById("answerBox").innerText =
+      "❌ Error fetching answer.";
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>
